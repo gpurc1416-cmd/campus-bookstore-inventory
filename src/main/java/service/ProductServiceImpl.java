@@ -4,6 +4,7 @@ import java.util.List;
 
 import dao.ProductDao;
 import model.Product;
+import java.util.Optional;
 
 /**
  * Business rules live here: duplicate-SKU checks, existence checks, and inventory math.
@@ -28,20 +29,30 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public Product getRequired(String sku) {
         // TODO: return the product, or throw if it doesn't exist. Must NOT change inventory.
-        throw new UnsupportedOperationException("TODO: ProductServiceImpl.getRequired");
+    	Optional<Product> found = productDao.findBySku(sku);
+    	if(found.isEmpty()) {
+    		throw new IllegalArgumentException("Product not found: " + sku);
+    	}
+    	return found.get();
+       
     }
 
     @Override
     public List<Product> list() {
         // TODO: return all products (empty list if none). Must NOT change inventory.
-        throw new UnsupportedOperationException("TODO: ProductServiceImpl.list");
+        return productDao.findAll();
     }
 
     @Override
     public Product restock(String sku, int quantityToAdd) {
         // TODO: quantityToAdd must be > 0; SKU must exist.
         // TODO: add to quantity, save, return updated product.
-        throw new UnsupportedOperationException("TODO: ProductServiceImpl.restock");
+        if(quantityToAdd <= 0) {
+        	throw new IllegalArgumentException("Restock quatity must be greater than 0:  " + quantityToAdd);
+        }
+        Product product = getRequired(sku); // Must exist or this throws
+        product.setQuantity(product.getQuantity() + quantityToAdd); // Update
+        return productDao.save(product); // File it back on the shelf
     }
 
     @Override
@@ -49,12 +60,22 @@ public class ProductServiceImpl implements ProductService {
         // TODO: quantityToBuy must be > 0; SKU must exist.
         // TODO: reject if quantityToBuy > current quantity -- and do NOT call save() in that case.
         // TODO: subtract, save, return updated product.
-        throw new UnsupportedOperationException("TODO: ProductServiceImpl.purchase");
+        if (quantityToBuy <= 0) {
+        	throw new IllegalArgumentException("Quantity to buy must be greater than 0: " + quantityToBuy);
+        }
+        Product product = getRequired(sku);
+        if (quantityToBuy > product.getQuantity()) {
+        	throw new IllegalArgumentException("Not enough stock for " + sku
+        	        + ": requested " + quantityToBuy + ", available " + product.getQuantity());
+        }
+        product.setQuantity(product.getQuantity() - quantityToBuy);
+        return productDao.save(product);
+        
     }
 
     @Override
     public boolean delete(String sku) {
         // TODO: return productDao.deleteBySku(sku).
-        throw new UnsupportedOperationException("TODO: ProductServiceImpl.delete");
+        return productDao.deleteBySku(sku);
     }
 }
