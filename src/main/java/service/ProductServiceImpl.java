@@ -23,7 +23,24 @@ public class ProductServiceImpl implements ProductService {
         // TODO: validate fields (sku/name not blank, price > 0, quantity >= 0).
         // TODO: reject if productDao.findBySku(sku) is present (duplicate SKU).
         // TODO: save through the DAO and return the result.
-        throw new UnsupportedOperationException("TODO: ProductServiceImpl.create");
+        if (product.getSku() == null || product.getSku().isBlank()) {
+        	throw new IllegalArgumentException("SKU nis required");
+        }
+        if (product.getName() == null || product.getName().isBlank()) {
+        	throw new IllegalArgumentException("Name is required");
+        }
+        if (product.getPrice() == null || product.getPrice() <= 0) {
+        	throw new IllegalArgumentException("Price nmust be greater than 0");
+        }
+        if (product.getQuantity() < 0) {
+        	throw new IllegalArgumentException("Quantity cannot be negative");    	
+        }
+        if (productDao.findBySku(product.getSku()).isPresent()) {
+        	throw new IllegalArgumentException("A product with SKU" + product.getSku() + " already exists");	
+        }
+        
+        return productDao.save(product);
+        
     }
 
     @Override
