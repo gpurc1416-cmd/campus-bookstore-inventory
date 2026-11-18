@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import model.Product;
+import java.util.ArrayList;
 
 /**
  * In-memory implementation of ProductDao.
@@ -25,24 +26,36 @@ public class InMemoryProductDao implements ProductDao {
     public Product save(Product product) {
         // TODO: insert or replace by SKU, then return the saved product.
         // Tip: store a copy (new Product(product)) so outside code can't change stored data by accident.
-        throw new UnsupportedOperationException("TODO: InMemoryProductDao.save");
+    	Product copy = new Product (product);
+    	products.put (copy.getSku(), copy);
+    	return new Product(copy);
     }
 
     @Override
     public Optional<Product> findBySku(String sku) {
         // TODO: return Optional.empty() when the SKU isn't in the map.
-        throw new UnsupportedOperationException("TODO: InMemoryProductDao.findBySku");
+    	Product found = products.get(sku); // look up the SKU (null if isn't there)
+    	if (found == null){
+    		return Optional.empty();  // not on the shelf - empty box
+    	}
+    	return Optional.of(new Product(found)); // on the shelf: box with a copy inside
     }
 
     @Override
     public List<Product> findAll() {
         // TODO: return a NEW list (not the map's values() view) so the backing collection isn't exposed.
-        throw new UnsupportedOperationException("TODO: InMemoryProductDao.findAll");
+        List<Product> result = new ArrayList<>();
+        for (Product p : products.values()) {
+        	result.add(new Product(p));
+        }
+        return result;
     }
 
     @Override
     public boolean deleteBySku(String sku) {
         // TODO: return true if something was removed, false otherwise.
-        throw new UnsupportedOperationException("TODO: InMemoryProductDao.deleteBySku");
+    	Product removed = products.remove(sku);
+    	return removed != null;
+
     }
 }
