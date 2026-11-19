@@ -1,5 +1,6 @@
 package request;
 
+import dao.ProductDao;
 import model.Product;
 
 /**
@@ -9,7 +10,6 @@ import model.Product;
 public class ProductMapper {
 
     public Product toProduct(CreateProductRequest request) {
-        // TODO: build and return a new Product from the request's sku, name, price, quantity.
-        throw new UnsupportedOperationException("TODO: ProductMapper.toProduct");
+        return new Product(request.getSku(),request.getName(), request.getPrice(), request.getQuantity());
     }
 }

@@ -24,8 +24,6 @@ public class InMemoryProductDao implements ProductDao {
 
     @Override
     public Product save(Product product) {
-        // TODO: insert or replace by SKU, then return the saved product.
-        // Tip: store a copy (new Product(product)) so outside code can't change stored data by accident.
     	Product copy = new Product (product);
     	products.put (copy.getSku(), copy);
     	return new Product(copy);
@@ -33,7 +31,6 @@ public class InMemoryProductDao implements ProductDao {
 
     @Override
     public Optional<Product> findBySku(String sku) {
-        // TODO: return Optional.empty() when the SKU isn't in the map.
     	Product found = products.get(sku); // look up the SKU (null if isn't there)
     	if (found == null){
     		return Optional.empty();  // not on the shelf - empty box
@@ -43,7 +40,6 @@ public class InMemoryProductDao implements ProductDao {
 
     @Override
     public List<Product> findAll() {
-        // TODO: return a NEW list (not the map's values() view) so the backing collection isn't exposed.
         List<Product> result = new ArrayList<>();
         for (Product p : products.values()) {
         	result.add(new Product(p));
@@ -53,7 +49,6 @@ public class InMemoryProductDao implements ProductDao {
 
     @Override
     public boolean deleteBySku(String sku) {
-        // TODO: return true if something was removed, false otherwise.
     	Product removed = products.remove(sku);
     	return removed != null;
 

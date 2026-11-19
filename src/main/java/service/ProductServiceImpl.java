@@ -20,11 +20,8 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public Product create(Product product) {
-        // TODO: validate fields (sku/name not blank, price > 0, quantity >= 0).
-        // TODO: reject if productDao.findBySku(sku) is present (duplicate SKU).
-        // TODO: save through the DAO and return the result.
         if (product.getSku() == null || product.getSku().isBlank()) {
-        	throw new IllegalArgumentException("SKU nis required");
+        	throw new IllegalArgumentException("SKU is required");
         }
         if (product.getName() == null || product.getName().isBlank()) {
         	throw new IllegalArgumentException("Name is required");
@@ -36,7 +33,7 @@ public class ProductServiceImpl implements ProductService {
         	throw new IllegalArgumentException("Quantity cannot be negative");    	
         }
         if (productDao.findBySku(product.getSku()).isPresent()) {
-        	throw new IllegalArgumentException("A product with SKU" + product.getSku() + " already exists");	
+        	throw new IllegalArgumentException("A product with SKU " + product.getSku() + " already exists");	
         }
         
         return productDao.save(product);
@@ -45,7 +42,6 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public Product getRequired(String sku) {
-        // TODO: return the product, or throw if it doesn't exist. Must NOT change inventory.
     	Optional<Product> found = productDao.findBySku(sku);
     	if(found.isEmpty()) {
     		throw new IllegalArgumentException("Product not found: " + sku);
@@ -56,14 +52,11 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public List<Product> list() {
-        // TODO: return all products (empty list if none). Must NOT change inventory.
         return productDao.findAll();
     }
 
     @Override
     public Product restock(String sku, int quantityToAdd) {
-        // TODO: quantityToAdd must be > 0; SKU must exist.
-        // TODO: add to quantity, save, return updated product.
         if(quantityToAdd <= 0) {
         	throw new IllegalArgumentException("Restock quatity must be greater than 0:  " + quantityToAdd);
         }
@@ -74,9 +67,6 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public Product purchase(String sku, int quantityToBuy) {
-        // TODO: quantityToBuy must be > 0; SKU must exist.
-        // TODO: reject if quantityToBuy > current quantity -- and do NOT call save() in that case.
-        // TODO: subtract, save, return updated product.
         if (quantityToBuy <= 0) {
         	throw new IllegalArgumentException("Quantity to buy must be greater than 0: " + quantityToBuy);
         }
@@ -92,7 +82,6 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public boolean delete(String sku) {
-        // TODO: return productDao.deleteBySku(sku).
         return productDao.deleteBySku(sku);
     }
 }

@@ -3,6 +3,8 @@ package controller;
 import request.CreateProductRequest;
 import request.ProductMapper;
 import service.ProductService;
+import model.Product;
+import java.util.List;
 
 /**
  * Plain Java controller. Receives a ProductService through its constructor.
@@ -18,33 +20,64 @@ public class ProductController {
     }
 
     public String handleCreate(CreateProductRequest request) {
-        // TODO: validate request -> mapper.toProduct(request) -> productService.create(...)
-        // TODO: return the created product, or a readable error message if rejected.
-        return "TODO: handleCreate";
+        if (request == null) {
+        	return "Error: Request is required";
+        }
+    	try {
+        	Product product = mapper.toProduct(request);
+        	Product created = productService.create(product);
+        	return "Created: " + created;
+        } catch(IllegalArgumentException e){
+        	return "Error: " + e.getMessage();
+        }
     }
 
     public String handleGet(String sku) {
-        // TODO: productService.getRequired(sku); return details incl. current quantity.
-        return "TODO: handleGet";
+        try {
+        	Product product = productService.getRequired(sku);
+        	return "Found: " + product;
+        } catch(IllegalArgumentException e) {
+        	return "Error: " + e.getMessage();
+        }
     }
 
     public String handleList() {
-        // TODO: productService.list(); return details, or a message if the list is empty.
-        return "TODO: handleList";
+        List<Product> products = productService.list();
+        if (products.isEmpty()) {
+        	return "No products in inventory.";
+        } else {
+        	String result = "Products: \n";
+        	for (Product p: products) {
+        		result += p+ "\n";
+        	}
+        	return result.trim();
+        }
     }
 
     public String handleRestock(String sku, int quantityToAdd) {
-        // TODO: productService.restock(...); return the updated inventory quantity.
-        return "TODO: handleRestock";
+    	try {
+    		Product product = productService.restock(sku, quantityToAdd);
+    		return "Restocked " + quantityToAdd  +  " of " + sku +". New quantity: " + product.getQuantity();
+    	} catch (IllegalArgumentException e) {
+    		return "Error: " + e.getMessage();
+    	}
     }
 
     public String handlePurchase(String sku, int quantityToBuy) {
-        // TODO: productService.purchase(...); return purchased quantity and remaining inventory.
-        return "TODO: handlePurchase";
+        try {
+        	Product product = productService.purchase(sku, quantityToBuy);
+        	return "Purchased " + quantityToBuy + " of "  + sku + ". Remaining: " + product.getQuantity();
+        } catch (IllegalArgumentException e) {
+    		return "Error: " + e.getMessage();
+    	}
     }
 
     public String handleDelete(String sku) {
-        // TODO: productService.delete(sku); say whether it was removed or not found.
-        return "TODO: handleDelete";
+        boolean removed = productService.delete(sku);
+        if (removed) {
+        	return "Deleted " + sku;
+        } else {
+        	return "Not found " + sku;
+        }
     }
 }
