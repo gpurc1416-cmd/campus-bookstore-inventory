@@ -1,6 +1,5 @@
 package request;
 
-import dao.ProductDao;
 import model.Product;
 
 /**

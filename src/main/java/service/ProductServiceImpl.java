@@ -3,6 +3,10 @@ package service;
 import java.util.List;
 
 import dao.ProductDao;
+import exception.DuplicateSkuException;
+import exception.InsufficientStockException;
+import exception.InvalidProductException;
+import exception.ProductNotFoundException;
 import model.Product;
 import java.util.Optional;
 
@@ -21,19 +25,19 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public Product create(Product product) {
         if (product.getSku() == null || product.getSku().isBlank()) {
-        	throw new IllegalArgumentException("SKU is required");
+        	throw new InvalidProductException("SKU is required");
         }
         if (product.getName() == null || product.getName().isBlank()) {
-        	throw new IllegalArgumentException("Name is required");
+        	throw new InvalidProductException("Name is required");
         }
         if (product.getPrice() == null || product.getPrice() <= 0) {
-        	throw new IllegalArgumentException("Price nmust be greater than 0");
+        	throw new InvalidProductException("Price nmust be greater than 0");
         }
         if (product.getQuantity() < 0) {
-        	throw new IllegalArgumentException("Quantity cannot be negative");    	
+        	throw new InvalidProductException("Quantity cannot be negative");    	
         }
         if (productDao.findBySku(product.getSku()).isPresent()) {
-        	throw new IllegalArgumentException("A product with SKU " + product.getSku() + " already exists");	
+        	throw new DuplicateSkuException("A product with SKU " + product.getSku() + " already exists");	
         }
         
         return productDao.save(product);
@@ -44,7 +48,7 @@ public class ProductServiceImpl implements ProductService {
     public Product getRequired(String sku) {
     	Optional<Product> found = productDao.findBySku(sku);
     	if(found.isEmpty()) {
-    		throw new IllegalArgumentException("Product not found: " + sku);
+    		throw new ProductNotFoundException("Product not found: " + sku);
     	}
     	return found.get();
        
@@ -58,7 +62,7 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public Product restock(String sku, int quantityToAdd) {
         if(quantityToAdd <= 0) {
-        	throw new IllegalArgumentException("Restock quatity must be greater than 0:  " + quantityToAdd);
+        	throw new InvalidProductException("Restock quatity must be greater than 0:  " + quantityToAdd);
         }
         Product product = getRequired(sku); // Must exist or this throws
         product.setQuantity(product.getQuantity() + quantityToAdd); // Update
@@ -68,11 +72,11 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public Product purchase(String sku, int quantityToBuy) {
         if (quantityToBuy <= 0) {
-        	throw new IllegalArgumentException("Quantity to buy must be greater than 0: " + quantityToBuy);
+        	throw new InvalidProductException("Quantity to buy must be greater than 0: " + quantityToBuy);
         }
         Product product = getRequired(sku);
         if (quantityToBuy > product.getQuantity()) {
-        	throw new IllegalArgumentException("Not enough stock for " + sku
+        	throw new InsufficientStockException("Not enough stock for " + sku
         	        + ": requested " + quantityToBuy + ", available " + product.getQuantity());
         }
         product.setQuantity(product.getQuantity() - quantityToBuy);

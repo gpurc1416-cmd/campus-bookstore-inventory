@@ -6,6 +6,8 @@ import service.ProductService;
 import model.Product;
 import java.util.List;
 
+import exception.InventoryException;
+
 /**
  * Plain Java controller. Receives a ProductService through its constructor.
  * Every method returns a readable String. No inventory math and no datastore access here.
@@ -27,7 +29,7 @@ public class ProductController {
         	Product product = mapper.toProduct(request);
         	Product created = productService.create(product);
         	return "Created: " + created;
-        } catch(IllegalArgumentException e){
+        } catch(InventoryException e){
         	return "Error: " + e.getMessage();
         }
     }
@@ -36,7 +38,7 @@ public class ProductController {
         try {
         	Product product = productService.getRequired(sku);
         	return "Found: " + product;
-        } catch(IllegalArgumentException e) {
+        } catch(InventoryException e) {
         	return "Error: " + e.getMessage();
         }
     }
@@ -58,7 +60,7 @@ public class ProductController {
     	try {
     		Product product = productService.restock(sku, quantityToAdd);
     		return "Restocked " + quantityToAdd  +  " of " + sku +". New quantity: " + product.getQuantity();
-    	} catch (IllegalArgumentException e) {
+    	} catch (InventoryException e) {
     		return "Error: " + e.getMessage();
     	}
     }
@@ -67,7 +69,7 @@ public class ProductController {
         try {
         	Product product = productService.purchase(sku, quantityToBuy);
         	return "Purchased " + quantityToBuy + " of "  + sku + ". Remaining: " + product.getQuantity();
-        } catch (IllegalArgumentException e) {
+        } catch (InventoryException e) {
     		return "Error: " + e.getMessage();
     	}
     }
