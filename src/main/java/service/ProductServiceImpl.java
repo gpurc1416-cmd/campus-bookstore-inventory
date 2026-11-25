@@ -1,6 +1,7 @@
 package service;
 
 import java.util.List;
+import java.util.Optional;
 
 import dao.ProductDao;
 import exception.DuplicateSkuException;
@@ -8,7 +9,7 @@ import exception.InsufficientStockException;
 import exception.InvalidProductException;
 import exception.ProductNotFoundException;
 import model.Product;
-import java.util.Optional;
+import validator.ProductValidator;
 
 /**
  * Business rules live here: duplicate-SKU checks, existence checks, and inventory math.
@@ -17,6 +18,7 @@ import java.util.Optional;
 public class ProductServiceImpl implements ProductService {
 
     private final ProductDao productDao;
+    private final ProductValidator validator = new ProductValidator();
 
     public ProductServiceImpl(ProductDao productDao) {
         this.productDao = productDao;
@@ -24,22 +26,10 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public Product create(Product product) {
-        if (product.getSku() == null || product.getSku().isBlank()) {
-        	throw new InvalidProductException("SKU is required");
-        }
-        if (product.getName() == null || product.getName().isBlank()) {
-        	throw new InvalidProductException("Name is required");
-        }
-        if (product.getPrice() == null || product.getPrice() <= 0) {
-        	throw new InvalidProductException("Price nmust be greater than 0");
-        }
-        if (product.getQuantity() < 0) {
-        	throw new InvalidProductException("Quantity cannot be negative");    	
-        }
+        validator.validate(product);
         if (productDao.findBySku(product.getSku()).isPresent()) {
-        	throw new DuplicateSkuException("A product with SKU " + product.getSku() + " already exists");	
+            throw new DuplicateSkuException("A product with SKU " + product.getSku() + " already exists");
         }
-        
         return productDao.save(product);
         
     }
@@ -62,7 +52,7 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public Product restock(String sku, int quantityToAdd) {
         if(quantityToAdd <= 0) {
-        	throw new InvalidProductException("Restock quatity must be greater than 0:  " + quantityToAdd);
+        	throw new InvalidProductException("Restock quantity must be greater than 0:  " + quantityToAdd);
         }
         Product product = getRequired(sku); // Must exist or this throws
         product.setQuantity(product.getQuantity() + quantityToAdd); // Update

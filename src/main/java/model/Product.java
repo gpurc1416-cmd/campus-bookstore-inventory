@@ -76,7 +76,7 @@ public class Product {
 
     @Override
     public String toString() {
-        return String.format("Product[sku=%s, name=%s, price=$%.2f, quantity=%d]",
+        return String.format("Product[sku= %s, name= %s, price= $%.2f, quantity= %d]",
                 sku, name, price, quantity);
     }
 }
