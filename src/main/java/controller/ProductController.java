@@ -9,8 +9,14 @@ import java.util.List;
 import exception.InventoryException;
 
 /**
- * Plain Java controller. Receives a ProductService through its constructor.
- * Every method returns a readable String. No inventory math and no datastore access here.
+ * Plain Java controller: the "front desk" of the app.
+ *
+ * Receives a ProductService through its constructor. Each method takes a request,
+ * calls the service, and returns a readable String. There is no inventory math and
+ * no datastore access here.
+ *
+ * Errors from the service are caught here and turned into "Error: ..." messages,
+ * so a rejected request never crashes the program.
  */
 public class ProductController {
 
@@ -20,20 +26,22 @@ public class ProductController {
     public ProductController(ProductService productService) {
         this.productService = productService;
     }
-
+    
+    /** Converts the request into a Product (mapper), then asks the service to create it. */
     public String handleCreate(CreateProductRequest request) {
         if (request == null) {
         	return "Error: Request is required";
         }
     	try {
-        	Product product = mapper.toProduct(request);
+        	Product product = mapper.toProduct(request);      // request -> Product happens here, at the controller level
         	Product created = productService.create(product);
         	return "Created: " + created;
-        } catch(InventoryException e){
+        } catch(InventoryException e){                       // one catch handles every custom exception.
         	return "Error: " + e.getMessage();
         }
     }
-
+    
+    /** Shows one product's details, including its current quantity. */
     public String handleGet(String sku) {
         try {
         	Product product = productService.getRequired(sku);
@@ -42,7 +50,8 @@ public class ProductController {
         	return "Error: " + e.getMessage();
         }
     }
-
+    
+    /** Shows every product, one per line, or a message if there are none. */
     public String handleList() {
         List<Product> products = productService.list();
         if (products.isEmpty()) {
@@ -52,10 +61,11 @@ public class ProductController {
         	for (Product p: products) {
         		result += p+ "\n";
         	}
-        	return result.trim();
+        	return result.trim();   // trim() removes the extra line break at the end
         }
     }
-
+    
+    /** Restocks a product and shows the new quantity. */
     public String handleRestock(String sku, int quantityToAdd) {
     	try {
     		Product product = productService.restock(sku, quantityToAdd);
@@ -64,7 +74,8 @@ public class ProductController {
     		return "Error: " + e.getMessage();
     	}
     }
-
+    
+    /** Purchases a product and shows how many were bought and how many remain. */
     public String handlePurchase(String sku, int quantityToBuy) {
         try {
         	Product product = productService.purchase(sku, quantityToBuy);
@@ -73,7 +84,8 @@ public class ProductController {
     		return "Error: " + e.getMessage();
     	}
     }
-
+    
+    /** Deletes a product or tells the user is the product was not found. */
     public String handleDelete(String sku) {
         boolean removed = productService.delete(sku);
         if (removed) {
